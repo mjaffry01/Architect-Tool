@@ -1,0 +1,265 @@
+﻿<Window x:Class="Architect_Tool.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Architect Tool - Usage Calculator"
+        MinHeight="720"
+        MinWidth="1100"
+        Height="760"
+        Width="1180"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterScreen">
+
+    <!-- ===================== -->
+    <!-- Shared Styles -->
+    <!-- ===================== -->
+    <Window.Resources>
+
+        <!-- Numeric input textbox (fixes clipped numbers) -->
+        <Style x:Key="NumericInputTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="MinWidth" Value="160"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="Background"
+                    Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"/>
+            <Setter Property="Foreground"
+                    Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"/>
+        </Style>
+
+        <!-- Explanatory hint text -->
+        <Style x:Key="HintText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#555"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <!-- Section label -->
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,14,0,2"/>
+        </Style>
+
+    </Window.Resources>
+
+    <!-- ===================== -->
+    <!-- Layout -->
+    <!-- ===================== -->
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="480" MinWidth="420"/>
+            <ColumnDefinition Width="6"/>
+            <ColumnDefinition Width="*" MinWidth="420"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===================== -->
+        <!-- LEFT : INPUTS -->
+        <!-- ===================== -->
+        <Border Grid.Column="0"
+                Padding="14"
+                CornerRadius="10"
+                BorderBrush="#DDD"
+                BorderThickness="1">
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+
+                    <TextBlock Text="Traffic &amp; Capacity Assumptions"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,14"/>
+
+                    <!-- DAU -->
+                    <TextBlock Style="{StaticResource SectionLabel}"
+                               Text="DAU (Daily Active Users)"/>
+                    <TextBlock Style="{StaticResource HintText}"
+                               Text="Unique users who use the system at least once in a single day."/>
+                    <TextBox x:Name="TxtDAU"
+                             Style="{StaticResource NumericInputTextBox}"
+                             Text="10000"
+                             ToolTip="Assumption: A user is counted once per day even if they return multiple times."/>
+
+                    <!-- Active Hours -->
+                    <TextBlock Style="{StaticResource SectionLabel}"
+                               Text="Active Hours Per Day (Busy Window)"/>
+                    <TextBlock Style="{StaticResource HintText}"
+                               Text="Hours during which most traffic occurs. Daily traffic is distributed across these hours."/>
+                    <ComboBox x:Name="CmbActiveHours"
+                              Height="38"
+                              SelectedIndex="2"
+                              ToolTip="Assumption: Avg hourly load = Daily load ÷ Active hours.">
+                        <ComboBoxItem Content="8"/>
+                        <ComboBoxItem Content="12"/>
+                        <ComboBoxItem Content="16"/>
+                        <ComboBoxItem Content="24"/>
+                    </ComboBox>
+
+                    <!-- Stickiness -->
+                    <TextBlock Style="{StaticResource SectionLabel}"
+                               Text="Stickiness (DAU / MAU)"/>
+                    <TextBlock Style="{StaticResource HintText}"
+                               Text="How frequently monthly users return daily. Used to estimate total user base."/>
+                    <ComboBox x:Name="CmbStickiness"
+                              Height="38"
+                              SelectedIndex="2"
+                              ToolTip="Formula: MAU ≈ DAU ÷ Stickiness">
+                        <ComboBoxItem Content="0.10" ToolTip="Low stickiness → MAU ≈ 10 × DAU"/>
+                        <ComboBoxItem Content="0.15"/>
+                        <ComboBoxItem Content="0.20"/>
+                        <ComboBoxItem Content="0.30"/>
+                        <ComboBoxItem Content="0.40"/>
+                    </ComboBox>
+
+                    <!-- Sessions -->
+                    <TextBlock Style="{StaticResource SectionLabel}"
+                               Text="Sessions Per User Per Day"/>
+                    <TextBlock Style="{StaticResource HintText}"
+                               Text="Average number of times a DAU user visits in one day."/>
+                    <TextBox x:Name="TxtSessionsPerUserPerDay"
+                             Style="{StaticResource NumericInputTextBox}"
+                             Text="1.5"
+                             ToolTip="Assumption: Daily sessions = DAU × sessions per user."/>
+
+                    <!-- Requests per session -->
+                    <TextBlock Style="{StaticResource SectionLabel}"
+                               Text="Requests Per Session"/>
+                    <TextBlock Style="{StaticResource HintText}"
+                               Text="Average API or page requests generated in a single session."/>
+                    <TextBox x:Name="TxtRequestsPerSession"
+                             Style="{StaticResource NumericInputTextBox}"
+                             Text="20"
+                             ToolTip="Assumption: Daily requests = DAU × sessions × requests/session."/>
+
+                    <!-- Payload -->
+                    <TextBlock Style="{StaticResource SectionLabel}"
+                               Text="Average Payload Size (KB)"/>
+                    <TextBlock Style="{StaticResource HintText}"
+                               Text="Average response size per request, used for rough bandwidth estimation."/>
+                    <TextBox x:Name="TxtPayloadKb"
+                             Style="{StaticResource NumericInputTextBox}"
+                             Text="50"
+                             ToolTip="Note: Does not include TLS, headers, retries, images or CDN traffic."/>
+
+                    <!-- Peak -->
+                    <TextBlock Style="{StaticResource SectionLabel}"
+                               Text="Peak Hour Multiplier"/>
+                    <TextBlock Style="{StaticResource HintText}"
+                               Text="How much the busiest hour exceeds an average active hour."/>
+                    <TextBox x:Name="TxtPeakMultiplier"
+                             Style="{StaticResource NumericInputTextBox}"
+                             Text="2"
+                             ToolTip="Peak hour load = Average hour × Peak multiplier."/>
+
+                    <!-- Festival -->
+                    <TextBlock Style="{StaticResource SectionLabel}"
+                               Text="Festival / Sale Multiplier"/>
+                    <TextBlock Style="{StaticResource HintText}"
+                               Text="Additional surge factor applied on top of peak hour (Black Friday, sales, etc.)."/>
+                    <TextBox x:Name="TxtFestivalMultiplier"
+                             Style="{StaticResource NumericInputTextBox}"
+                             Text="2.5"
+                             ToolTip="Festival load = Peak hour × Festival multiplier."/>
+
+                    <!-- Buttons -->
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                Margin="0,18,0,0">
+                        <Button Content="Submit"
+                                Width="140"
+                                Height="40"
+                                Margin="0,0,10,0"
+                                Click="SubmitButton_Click"/>
+                        <Button Content="Reset"
+                                Width="140"
+                                Height="40"
+                                Click="ResetButton_Click"/>
+                    </StackPanel>
+
+                    <TextBlock x:Name="TxtError"
+                               Foreground="Crimson"
+                               Margin="0,14,0,0"
+                               TextWrapping="Wrap"/>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ===================== -->
+        <!-- SPLITTER -->
+        <!-- ===================== -->
+        <GridSplitter Grid.Column="1"
+                      Width="6"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
+                      ResizeDirection="Columns"
+                      ResizeBehavior="PreviousAndNext"
+                      Background="#EEE"/>
+
+        <!-- ===================== -->
+        <!-- RIGHT : OUTPUTS -->
+        <!-- ===================== -->
+        <Border Grid.Column="2"
+                Padding="14"
+                CornerRadius="10"
+                BorderBrush="#DDD"
+                BorderThickness="1">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header + Export buttons -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Results"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+
+                    <Button Grid.Column="1"
+                            Content="Export JSON"
+                            Margin="10,0,6,0"
+                            Padding="10,6"
+                            Click="ExportJson_Click"
+                            ToolTip="Export the last calculated results as JSON"/>
+
+                    <Button Grid.Column="2"
+                            Content="Export CSV"
+                            Padding="10,6"
+                            Click="ExportCsv_Click"
+                            ToolTip="Export the last calculated results as CSV"/>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1"
+                              Margin="0,10,0,0"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtResults"
+                                   FontFamily="Consolas"
+                                   FontSize="14"
+                                   TextWrapping="Wrap"/>
+                        <Separator Margin="0,12,0,12"/>
+                        <TextBlock Text="Compute Suggestion (directional)"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,6"/>
+                        <TextBlock x:Name="TxtCompute"
+                                   FontFamily="Consolas"
+                                   FontSize="14"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>
